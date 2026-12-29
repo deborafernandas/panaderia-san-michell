@@ -42,6 +42,26 @@ body {
     background: linear-gradient(135deg, #5c3a21 0%, #8b5a2b 100%);
 }
 
+.bg-gradient-ganancias {
+    background: linear-gradient(135deg, #146c43 0%, #198754 100%);
+}
+
+.bg-gradient-balance-pos {
+    background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
+}
+
+.bg-gradient-balance-neg {
+    background: linear-gradient(135deg, #9b1c1c 0%, #dc3545 100%);
+}
+
+.fila-inicio-dia {
+    border-top: 2px solid #dee2e6;
+}
+
+.fila-continuacion-dia {
+    border-top: 1px dashed #e9ecef;
+}
+
 .card {
     border-radius: 0.75rem;
 }
@@ -88,11 +108,17 @@ body {
         display: none !important;
     }
 
+    main.container,
     main.container-fluid {
         padding: 0 !important;
         margin: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
+    }
+
+    #panel-resumen.tab-pane {
+        display: block !important;
+        opacity: 1 !important;
     }
 
     .print-report-card {

@@ -11,10 +11,12 @@ Aplicación web comercial desarrollada con **Python (Flask)**, **SQLite** y **Ch
 2. **Ingreso de Facturas por Pestañas (Diarias, Semanales y Mensuales):**
    - Clasificación manual mediante pestañas interactivas según si la factura corresponde a un gasto **Diario**, **Semanal** o **Mensual**.
    - Registro de **Número de Factura**, **Fecha de emisión**, **Detalle del pedido**, **Monto a cancelar** y **Medio de pago** (`Efectivo`, `Cheque` o `Transferencia`).
-3. **Gráficos Interactivos y Comparación de Gastos a Fin de Mes por Distribuidor:**
-   - **Gráfico de Barras Agrupadas (Chart.js):** Compara visualmente cuánto se gastó en cada distribuidor separado por Facturas Diarias, Semanales y Mensuales, mostrando además el total de pedidos al pasar el cursor.
-   - **Gráfico de Dona (Chart.js):** Muestra la proporción del gasto mensual según el medio de pago utilizado (`Efectivo`, `Cheque`, `Transferencia`).
-   - **Tabla de Cierre Mensual:** Agrupada por distribuidor (`GROUP BY`), permitiendo comparar la cantidad de pedidos realizados en el mes, el detalle de lo pedido y qué porcentaje del presupuesto mensual representa cada proveedor.
+3. **Ganancias Diarias por Turno y Cajera:**
+   - Registro día por día y mes a mes con soporte para **Turno Mañana**, **Turno Tarde** o **Turno Completo** (un solo bloque cuando la misma cajera cubre mañana y tarde).
+   - Descuento automático de **Vales Nulos** (`Total Final = Monto Bruto - Vales Nulos`) con validación instantánea, edición y resumen acumulado por cajera y por turno.
+4. **Resumen Mensual Completo y Balance Financiero (Ganancias − Gastos de Facturas):**
+   - Resta automáticamente los gastos totales de las facturas ingresadas en el mes a las ganancias netas acumuladas.
+   - Presenta gráficos interactivos (Chart.js) y un informe imprimible/exportable a PDF con el balance neto, desglose por turno, por cajera, detalle día por día y listado de facturas por proveedor.
 
 ## ☁️ Despliegue Gratis 24/7 en Render
 
