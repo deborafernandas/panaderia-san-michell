@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panadería San Michell — Proveedores, Facturas y Ganancias Diarias</title>
+    <!-- Favicon con el logo de Panadería San Michell -->
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='img/logo.jpeg') }}">
+    <!-- Tipografía artesanal y moderna (Google Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Bootstrap 5 CSS para un diseño limpio, moderno y responsivo -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
@@ -14,22 +20,24 @@
 <body>
 
     <!-- Barra de Navegación Superior -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-bakery shadow-sm sticky-top no-print">
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-bakery sticky-top no-print">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ url_for('index') }}">
-                <i class="bi bi-shop-window fs-3 text-warning"></i>
+            <a class="navbar-brand d-flex align-items-center gap-3 fw-bold" href="{{ url_for('index') }}">
+                <span class="navbar-logo-wrap">
+                    <img src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="Logo Panadería San Michell" class="navbar-logo-img">
+                </span>
                 <div>
-                    <span class="d-block lh-1">Panadería San Michell</span>
-                    <small class="text-light-50 fw-normal" style="font-size: 0.75rem;">Gestión Comercial de Proveedores, Facturas y Ganancias</small>
+                    <span class="d-block lh-1 fs-5 font-display">Panadería San Michell</span>
+                    <small class="text-white-50 fw-normal" style="font-size: 0.74rem;">Gestión Comercial · Proveedores, Facturas y Ganancias</small>
                 </div>
             </a>
 
-            <!-- Selector de Mes para Comparación Mensual y Botón de Resumen PDF -->
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <form method="GET" action="{{ url_for('index') }}" class="d-flex flex-wrap align-items-center gap-2 bg-white bg-opacity-10 p-2 rounded-3">
+            <!-- Selector de Mes para Comparación Mensual y Botones Rápidos -->
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-lg-0">
+                <form method="GET" action="{{ url_for('index') }}" class="d-flex flex-wrap align-items-center gap-2 navbar-filter-box p-2">
                     <input type="hidden" name="seccion" id="input_seccion_filtro" value="{{ seccion_activa }}">
                     <label for="mes" class="text-white small fw-semibold mb-0 text-nowrap">
-                        <i class="bi bi-calendar3 me-1"></i>Período a evaluar:
+                        <i class="bi bi-calendar3 me-1 text-warning"></i>Período:
                     </label>
                     <input type="month" id="mes" name="mes" class="form-control form-control-sm" value="{{ mes_filtro }}" onchange="this.form.submit()">
                     <select name="distribuidor_id" class="form-select form-select-sm" onchange="this.form.submit()">
@@ -40,10 +48,10 @@
                     </select>
                 </form>
                 <button type="button" class="btn btn-success btn-sm fw-bold py-2 px-3 shadow-sm" onclick="activarSeccionPrincipal('ganancias')">
-                    <i class="bi bi-cash-coin me-1"></i>Ganancias Diarias
+                    <i class="bi bi-cash-coin me-1"></i>Ganancias
                 </button>
-                <button type="button" class="btn btn-warning btn-sm fw-bold text-dark py-2 px-3 shadow-sm" onclick="activarSeccionPrincipal('resumen')">
-                    <i class="bi bi-file-earmark-pdf-fill me-1 text-danger"></i>Resumen y Balance (PDF)
+                <button type="button" class="btn btn-gold btn-sm fw-bold py-2 px-3" onclick="activarSeccionPrincipal('resumen')">
+                    <i class="bi bi-file-earmark-pdf-fill me-1 text-danger"></i>Balance PDF
                 </button>
             </div>
         </div>
@@ -65,26 +73,55 @@
         {% endwith %}
         </div>
 
-        <!-- Accesos rápidos a meses que ya tienen facturas o ganancias ingresadas -->
-        {% if meses_con_datos %}
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-3 no-print bg-white px-3 py-2 rounded-3 shadow-sm border">
-            <span class="small fw-bold text-bakery text-nowrap">
-                <i class="bi bi-calendar2-check me-1"></i>Meses con registros guardados:
-            </span>
-            {% for m in meses_con_datos %}
-                <a href="{{ url_for('index', mes=m.mes, seccion=seccion_activa) }}"
-                   class="btn btn-sm {% if m.mes == mes_filtro %}btn-bakery fw-bold{% else %}btn-outline-secondary{% endif %} py-0 px-2">
-                    {{ m.nombre }}
-                    {% if m.facturas > 0 %}
-                        <span class="badge {% if m.mes == mes_filtro %}bg-warning text-dark{% else %}bg-secondary{% endif %} ms-1">{{ m.facturas }} fact.</span>
-                    {% endif %}
-                    {% if m.dias_ganancias > 0 %}
-                        <span class="badge bg-success ms-1">{{ m.dias_ganancias }} días</span>
-                    {% endif %}
-                </a>
-            {% endfor %}
-        </div>
-        {% endif %}
+        <!-- Banner de Identidad Visual de Panadería San Michell + Accesos Rápidos por Mes -->
+        <section class="hero-bakery-banner p-3 p-md-4 mb-4 no-print">
+            <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="hero-logo-card">
+                        <img src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="Panadería San Michell" class="hero-logo-img">
+                    </div>
+                    <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h1 class="h4 fw-bold font-display mb-0 text-bakery">Panadería San Michell</h1>
+                            <span class="hero-pill-periodo">
+                                <i class="bi bi-calendar2-month me-1"></i>{{ nombre_mes_es }}
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            Panel comercial integrado de proveedores, facturas, ganancias diarias por turno y balance mensual.
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        <i class="bi bi-truck me-1 text-bakery"></i><strong>{{ distribuidores | length }}</strong> proveedores
+                    </span>
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        <i class="bi bi-receipt me-1 text-bakery"></i><strong>{{ todas_facturas_mes | length }}</strong> facturas en el mes
+                    </span>
+                </div>
+            </div>
+
+            {% if meses_con_datos %}
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-3 border-top" style="border-color: var(--bakery-border) !important;">
+                <span class="small fw-bold text-bakery text-nowrap">
+                    <i class="bi bi-calendar2-check me-1"></i>Meses con registros:
+                </span>
+                {% for m in meses_con_datos %}
+                    <a href="{{ url_for('index', mes=m.mes, seccion=seccion_activa) }}"
+                       class="btn btn-sm {% if m.mes == mes_filtro %}btn-bakery{% else %}btn-outline-secondary bg-white{% endif %} py-1 px-2">
+                        {{ m.nombre }}
+                        {% if m.facturas > 0 %}
+                            <span class="badge {% if m.mes == mes_filtro %}bg-warning text-dark{% else %}bg-secondary{% endif %} ms-1">{{ m.facturas }} fact.</span>
+                        {% endif %}
+                        {% if m.dias_ganancias > 0 %}
+                            <span class="badge bg-success ms-1">{{ m.dias_ganancias }} días</span>
+                        {% endif %}
+                    </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
 
         <!-- Balance Ejecutivo Rápido del Mes (Visible en todas las secciones) -->
         <div class="row g-3 mb-3 no-print">
@@ -144,7 +181,7 @@
         </div>
 
         <!-- Barra de Navegación Principal por Apartados -->
-        <ul class="nav nav-pills nav-fill gap-2 bg-white p-2 rounded-4 shadow-sm mb-4 no-print" id="seccionesPrincipalesTab" role="tablist">
+        <ul class="nav nav-pills nav-fill gap-2 nav-secciones-bakery mb-4 no-print" id="seccionesPrincipalesTab" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold py-2 {% if seccion_activa == 'facturas' %}active{% endif %}"
                         id="tab-btn-facturas"
@@ -311,7 +348,7 @@
                             </div>
 
                             <!-- Apartado para Subir Foto de Factura y Leer Automáticamente (OCR) -->
-                            <div class="p-3 mb-3 rounded-3 border bg-light" style="border-style: dashed !important; border-color: #8b5a2b !important;">
+                            <div class="p-3 mb-3 ocr-dropzone">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <label for="input_foto_factura" class="form-label fw-bold text-bakery mb-0">
                                         <i class="bi bi-camera-fill me-1"></i>Subir Foto de Factura (Lectura Automática)
@@ -1350,12 +1387,20 @@
                 <div class="border-bottom border-2 border-dark pb-3 mb-4">
                     <div class="row align-items-center g-3">
                         <div class="col-md-7">
-                            <h3 class="fw-bold mb-1 text-uppercase" style="letter-spacing: 0.5px;">
-                                Panadería San Michell — Resumen Mensual y Balance General
-                            </h3>
-                            <p class="text-muted mb-0 small">
-                                Ganancias Diarias por Turno y Cajera − Gastos Totales de Facturas | Fecha de emisión: <strong>{{ fecha_hoy }}</strong>
-                            </p>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="Logo Panadería San Michell" class="pdf-logo-img rounded border p-1 bg-white">
+                                <div>
+                                    <h3 class="fw-bold font-display mb-1" style="letter-spacing: 0.2px;">
+                                        Panadería San Michell
+                                    </h3>
+                                    <div class="fw-semibold text-uppercase small text-bakery mb-1">
+                                        Resumen Mensual de Ganancias, Facturas y Balance General
+                                    </div>
+                                    <p class="text-muted mb-0 small">
+                                        Fecha de emisión: <strong>{{ fecha_hoy }}</strong>
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                         <div class="col-md-5 text-md-end">
                             <div class="d-inline-block border border-dark rounded-2 px-3 py-2 bg-light text-start">
@@ -1941,9 +1986,12 @@
         </div>
     </div>
 
-    <footer class="bg-white border-top py-3 mt-auto no-print">
-        <div class="container text-center text-muted small">
-            <strong>Panadería San Michell</strong> — Sistema de Control de Proveedores, Facturas y Ganancias Diarias | Desarrollado con Python, Flask y SQLite
+    <footer class="footer-bakery py-3 mt-auto no-print">
+        <div class="container d-flex flex-wrap align-items-center justify-content-center gap-2 text-muted small">
+            <img src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="Panadería San Michell" class="footer-logo-img border p-1 bg-white">
+            <span>
+                <strong class="text-bakery font-display">Panadería San Michell</strong> — Sistema de Control de Proveedores, Facturas y Ganancias Diarias
+            </span>
         </div>
     </footer>
 

@@ -1,93 +1,412 @@
-/* 
- * Estilos personalizados para Panadería San Michell
- * Paleta inspirada en tonos cálidos de panadería artesanal (trigo, café tostado y crema)
+/*
+ * Diseño Artesanal Moderno — Panadería San Michell
+ * Paleta inspirada directamente en el logo de la canasta de marraquetas:
+ * Espresso tostado, canasta canela, caramelo horneado, dorado marraqueta y crema suave.
  */
 
 :root {
-    --bakery-primary: #5c3a21;
-    --bakery-secondary: #8b5a2b;
-    --bakery-accent: #e6a15c;
-    --bakery-bg: #faf7f2;
+    --bakery-espresso: #3b2014;
+    --bakery-primary: #592d1b;
+    --bakery-cinnamon: #8f4426;
+    --bakery-caramel: #c87a32;
+    --bakery-gold: #f3c43a;
+    --bakery-gold-soft: #fff6d6;
+    --bakery-cream: #fbf8f3;
+    --bakery-surface: #ffffff;
+    --bakery-surface-warm: #f6efe6;
+    --bakery-border: #eadfd2;
+    --bakery-text: #2a1810;
+    --bakery-muted: #725d50;
+    --bakery-green: #1b7a4e;
+    --bakery-green-dark: #135a38;
+    --bakery-blue: #1d4e89;
+    --bakery-red: #b8293d;
+    --shadow-soft: 0 6px 22px rgba(59, 32, 20, 0.06);
+    --shadow-hover: 0 12px 28px rgba(59, 32, 20, 0.11);
+    --radius-card: 1rem;
+    --radius-input: 0.65rem;
 }
 
 body {
-    background-color: var(--bakery-bg);
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--bakery-cream);
+    background-image:
+        radial-gradient(circle at 8% 12%, rgba(243, 196, 58, 0.09) 0%, transparent 34%),
+        radial-gradient(circle at 92% 8%, rgba(200, 122, 50, 0.08) 0%, transparent 36%);
+    color: var(--bakery-text);
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    -webkit-font-smoothing: antialiased;
 }
 
+.font-display {
+    font-family: 'Fraunces', Georgia, serif;
+    letter-spacing: -0.01em;
+}
+
+/* Números alineados verticalmente en tablas y métricas financieras */
+.table td,
+.table th,
+.card-metric h3,
+.card-metric h4,
+.fs-3,
+.fs-4,
+.fs-5,
+.fs-6 {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ========================================================================= */
+/* BARRA DE NAVEGACIÓN SUPERIOR                                              */
+/* ========================================================================= */
+.navbar-bakery {
+    background: linear-gradient(135deg, var(--bakery-espresso) 0%, var(--bakery-primary) 55%, var(--bakery-cinnamon) 100%) !important;
+    border-bottom: 3px solid var(--bakery-gold);
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    box-shadow: 0 6px 24px rgba(42, 24, 16, 0.18);
+}
+
+.navbar-logo-wrap {
+    background-color: #ffffff;
+    border-radius: 14px;
+    padding: 3px 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--bakery-gold);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    transition: transform 0.2s ease;
+}
+
+.navbar-brand:hover .navbar-logo-wrap {
+    transform: scale(1.04) rotate(-1deg);
+}
+
+.navbar-logo-img {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+    border-radius: 8px;
+}
+
+.navbar-filter-box {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+    border-radius: 0.85rem;
+}
+
+.navbar-filter-box .form-control,
+.navbar-filter-box .form-select {
+    border: none;
+    background-color: rgba(255, 255, 255, 0.96);
+    color: var(--bakery-text);
+    font-weight: 600;
+    border-radius: 0.55rem;
+}
+
+/* ========================================================================= */
+/* BANNER DE BIENVENIDA CON EL LOGO DE PANADERÍA SAN MICHELL                 */
+/* ========================================================================= */
+.hero-bakery-banner {
+    background: linear-gradient(120deg, #ffffff 0%, #fffaf0 60%, #fdf2dc 100%);
+    border: 1px solid var(--bakery-border);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-soft);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-bakery-banner::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--bakery-espresso) 0%, var(--bakery-cinnamon) 45%, var(--bakery-gold) 100%);
+}
+
+.hero-logo-card {
+    background: #ffffff;
+    border-radius: 1rem;
+    padding: 8px 12px;
+    border: 1.5px solid var(--bakery-border);
+    box-shadow: 0 6px 18px rgba(89, 45, 27, 0.09);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.hero-logo-img {
+    height: 82px;
+    width: auto;
+    max-width: 120px;
+    object-fit: contain;
+    display: block;
+}
+
+.hero-pill-periodo {
+    background-color: var(--bakery-gold-soft);
+    color: var(--bakery-espresso);
+    border: 1px solid #f0d482;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.82rem;
+}
+
+/* ========================================================================= */
+/* UTILIDADES DE COLOR Y BOTONES ARTESANALES                                 */
+/* ========================================================================= */
 .bg-bakery {
-    background-color: var(--bakery-primary) !important;
+    background: linear-gradient(135deg, var(--bakery-espresso) 0%, var(--bakery-primary) 60%, var(--bakery-cinnamon) 100%) !important;
 }
 
 .text-bakery {
     color: var(--bakery-primary) !important;
 }
 
+.btn {
+    border-radius: 0.65rem;
+    font-weight: 600;
+    transition: all 0.18s ease;
+}
+
 .btn-bakery {
-    background-color: var(--bakery-secondary);
+    background: linear-gradient(135deg, var(--bakery-cinnamon) 0%, var(--bakery-primary) 100%);
     color: #ffffff;
     border: none;
-    transition: background-color 0.2s ease, transform 0.1s ease;
+    box-shadow: 0 4px 12px rgba(89, 45, 27, 0.22);
 }
 
-.btn-bakery:hover {
-    background-color: var(--bakery-primary);
+.btn-bakery:hover,
+.btn-bakery:focus {
+    background: linear-gradient(135deg, var(--bakery-primary) 0%, var(--bakery-espresso) 100%);
     color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(59, 32, 20, 0.28);
 }
 
-.bg-gradient-total {
-    background: linear-gradient(135deg, #5c3a21 0%, #8b5a2b 100%);
+.btn-gold {
+    background: linear-gradient(135deg, #f7d05c 0%, var(--bakery-gold) 100%);
+    color: var(--bakery-espresso);
+    border: 1px solid #e0ad20;
+    box-shadow: 0 3px 10px rgba(243, 196, 58, 0.28);
 }
 
-.bg-gradient-ganancias {
-    background: linear-gradient(135deg, #146c43 0%, #198754 100%);
+.btn-gold:hover {
+    background: linear-gradient(135deg, #f3c43a 0%, #e5b023 100%);
+    color: var(--bakery-espresso);
+    transform: translateY(-1px);
 }
 
-.bg-gradient-balance-pos {
-    background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
-}
-
-.bg-gradient-balance-neg {
-    background: linear-gradient(135deg, #9b1c1c 0%, #dc3545 100%);
-}
-
-.fila-inicio-dia {
-    border-top: 2px solid #dee2e6;
-}
-
-.fila-continuacion-dia {
-    border-top: 1px dashed #e9ecef;
-}
-
+/* ========================================================================= */
+/* TARJETAS Y MÉTRICAS FINANCIERAS                                           */
+/* ========================================================================= */
 .card {
-    border-radius: 0.75rem;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--bakery-border) !important;
+    box-shadow: var(--shadow-soft) !important;
+    background-color: var(--bakery-surface);
 }
 
 .card-header {
-    border-top-left-radius: 0.75rem !important;
-    border-top-right-radius: 0.75rem !important;
+    border-top-left-radius: calc(var(--radius-card) - 1px) !important;
+    border-top-right-radius: calc(var(--radius-card) - 1px) !important;
+    border-bottom-color: var(--bakery-border);
 }
 
 .card-metric {
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    overflow: hidden;
 }
 
 .card-metric:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover) !important;
 }
 
-.nav-pills .nav-link.active {
-    background-color: var(--bakery-secondary);
+.bg-gradient-total {
+    background: linear-gradient(135deg, #4b2416 0%, #8f4426 60%, #b55d34 100%);
+    border: none !important;
+}
+
+.bg-gradient-ganancias {
+    background: linear-gradient(135deg, #115335 0%, #1b7a4e 60%, #249660 100%);
+    border: none !important;
+}
+
+.bg-gradient-balance-pos {
+    background: linear-gradient(135deg, #153b69 0%, #1d4e89 60%, #2a6db8 100%);
+    border: none !important;
+}
+
+.bg-gradient-balance-neg {
+    background: linear-gradient(135deg, #7f1826 0%, #b8293d 60%, #d43f54 100%);
+    border: none !important;
+}
+
+/* ========================================================================= */
+/* PESTAÑAS PRINCIPALES Y SUB-PESTAÑAS                                       */
+/* ========================================================================= */
+.nav-secciones-bakery {
+    background-color: #ffffff;
+    border: 1px solid var(--bakery-border);
+    border-radius: 1rem;
+    padding: 0.45rem;
+    box-shadow: var(--shadow-soft);
+}
+
+.nav-secciones-bakery .nav-link {
+    color: var(--bakery-primary);
+    border-radius: 0.75rem;
+    padding: 0.65rem 1rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.nav-secciones-bakery .nav-link:hover:not(.active) {
+    background-color: var(--bakery-surface-warm);
+    color: var(--bakery-espresso);
+}
+
+.nav-secciones-bakery .nav-link.active {
+    background: linear-gradient(135deg, var(--bakery-espresso) 0%, var(--bakery-cinnamon) 100%);
+    color: #ffffff;
+    box-shadow: 0 5px 15px rgba(59, 32, 20, 0.22);
 }
 
 .nav-pills .nav-link {
     color: var(--bakery-primary);
+    border-radius: 0.6rem;
+    font-weight: 600;
 }
 
-/* Estilos para impresión y exportación limpia a PDF del Resumen Mensual */
+.nav-pills .nav-link.active {
+    background: linear-gradient(135deg, var(--bakery-cinnamon) 0%, var(--bakery-primary) 100%);
+    color: #ffffff;
+}
+
+.nav-tabs .nav-link {
+    color: var(--bakery-muted);
+    border-top-left-radius: 0.6rem;
+    border-top-right-radius: 0.6rem;
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--bakery-espresso);
+    border-color: var(--bakery-border) var(--bakery-border) #ffffff;
+}
+
+/* ========================================================================= */
+/* FORMULARIOS Y TABLAS REFINADAS                                            */
+/* ========================================================================= */
+.form-control,
+.form-select {
+    border-radius: var(--radius-input);
+    border-color: #dfd2c3;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    color: var(--bakery-text);
+}
+
+.form-control-sm,
+.form-select-sm {
+    padding-top: 0.32rem;
+    padding-bottom: 0.32rem;
+    border-radius: 0.55rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--bakery-caramel);
+    box-shadow: 0 0 0 0.22rem rgba(200, 122, 50, 0.2);
+}
+
+.input-group-text {
+    background-color: var(--bakery-surface-warm);
+    border-color: #dfd2c3;
+    color: var(--bakery-primary);
+}
+
+.table thead.table-light th {
+    background-color: var(--bakery-surface-warm);
+    color: var(--bakery-primary);
+    border-bottom: 2px solid var(--bakery-border);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.table thead.table-dark th {
+    background-color: var(--bakery-espresso);
+    border-color: #4f2c1c;
+    letter-spacing: 0.03em;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #fffbf2;
+}
+
+.fila-inicio-dia {
+    border-top: 2px solid #dfd2c3;
+}
+
+.fila-continuacion-dia {
+    border-top: 1px dashed #ebe1d6;
+}
+
+.progress {
+    background-color: #efe6db;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-bar.bg-bakery {
+    background: linear-gradient(90deg, var(--bakery-cinnamon) 0%, var(--bakery-caramel) 100%) !important;
+}
+
+.alert {
+    border-radius: 0.85rem;
+}
+
+/* Zona OCR estilizada */
+.ocr-dropzone {
+    background: linear-gradient(180deg, #fffdf8 0%, #f9f2e6 100%);
+    border: 1.5px dashed var(--bakery-caramel) !important;
+    border-radius: 0.85rem;
+}
+
+/* ========================================================================= */
+/* LOGO EN INFORME PDF Y FOOTER                                              */
+/* ========================================================================= */
+.pdf-logo-img {
+    height: 68px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.footer-bakery {
+    background: #ffffff;
+    border-top: 2px solid var(--bakery-border);
+}
+
+.footer-logo-img {
+    height: 32px;
+    width: auto;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+/* ========================================================================= */
+/* ESTILOS PARA IMPRESIÓN Y EXPORTACIÓN LIMPIA A PDF DEL RESUMEN MENSUAL     */
+/* ========================================================================= */
 @media print {
     @page {
         size: auto;
@@ -95,9 +414,9 @@ body {
     }
 
     body {
-        background-color: #ffffff !important;
+        background: #ffffff !important;
         color: #000000 !important;
-        font-size: 11pt;
+        font-size: 10.5pt;
     }
 
     .no-print,
@@ -131,10 +450,14 @@ body {
         padding: 0 !important;
     }
 
+    .pdf-logo-img {
+        height: 62px !important;
+    }
+
     .print-table {
         width: 100% !important;
         border-collapse: collapse !important;
-        font-size: 9.5pt;
+        font-size: 9.2pt;
     }
 
     .print-table th,
