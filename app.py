@@ -7,8 +7,11 @@ Tecnologías: Python + Flask + SQLite3
 
 import calendar
 import json
+import os
 import re
 import sqlite3
+import time
+import urllib.request
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
 
@@ -17,6 +20,12 @@ app = Flask(__name__)
 app.secret_key = "san_michell_clave_secreta_universidad"
 
 DB_NAME = "san_michell.db"
+LOCAL_BACKUP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "san_michell_respaldo.json")
+CLOUD_BACKUP_URL = os.environ.get(
+    "SAN_MICHELL_CLOUD_URL",
+    "https://textdb.dev/api/data/panaderia-san-michell-db-v1-debora"
+)
+_ULTIMA_CONSULTA_NUBE = 0.0
 
 
 @app.after_request
@@ -241,13 +250,100 @@ def validar_facturas_no_duplicadas(conn, lista_numeros, excluir_factura_id=None)
     return True, ""
 
 
+def cargar_respaldo_nube():
+    """
+    Descarga el respaldo persistente desde la nube para que los proveedores, facturas y ganancias
+    se mantengan guardados aunque Render reinicie o redespliegue el contenedor gratuito,
+    y para sincronizar automáticamente entre distintos computadores o celulares.
+    """
+    try:
+        req = urllib.request.Request(
+            CLOUD_BACKUP_URL,
+            headers={"User-Agent": "Mozilla/5.0"}
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            raw = resp.read().decode("utf-8").strip()
+            if raw:
+                data = json.loads(raw)
+                if isinstance(data, dict) and "version_datos" in data:
+                    return data
+    except Exception as e:
+        print(f"Aviso: No se pudo leer respaldo en la nube: {e}")
+
+    try:
+        if os.path.exists(LOCAL_BACKUP_FILE):
+            with open(LOCAL_BACKUP_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict) and "version_datos" in data:
+                    return data
+    except Exception:
+        pass
+    return None
+
+
+def guardar_respaldo_nube(conn):
+    """
+    Guarda inmediatamente el estado actual de proveedores, facturas y ganancias diarias en la nube
+    cada vez que se ingresa, modifica o elimina un registro.
+    """
+    global _ULTIMA_CONSULTA_NUBE
+    estado = exportar_estado_completo(conn)
+    if int(estado.get("version_datos", 0) or 0) <= 1:
+        return False
+    raw_json = json.dumps(estado, ensure_ascii=True)
+
+    try:
+        with open(LOCAL_BACKUP_FILE, "w", encoding="utf-8") as f:
+            f.write(raw_json)
+    except Exception:
+        pass
+
+    try:
+        req = urllib.request.Request(
+            CLOUD_BACKUP_URL,
+            data=raw_json.encode("ascii"),
+            headers={
+                "Content-Type": "text/plain",
+                "User-Agent": "Mozilla/5.0"
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            resp.read()
+        _ULTIMA_CONSULTA_NUBE = time.time()
+        return True
+    except Exception as e:
+        print(f"Aviso: No se pudo guardar respaldo en la nube: {e}")
+        return False
+
+
+def sincronizar_desde_nube_si_necesario(conn, forzar=False):
+    """
+    Verifica si existe una versión más reciente en la nube y la restaura en la base SQLite local
+    antes de mostrar o modificar datos.
+    """
+    global _ULTIMA_CONSULTA_NUBE
+    ahora = time.time()
+    version_local = obtener_version_datos(conn)
+    if not forzar and version_local > 1 and (ahora - _ULTIMA_CONSULTA_NUBE) < 5.0:
+        return False
+
+    _ULTIMA_CONSULTA_NUBE = ahora
+    respaldo_nube = cargar_respaldo_nube()
+    if respaldo_nube:
+        return aplicar_respaldo_en_db(conn, respaldo_nube)
+    return False
+
+
 def restaurar_desde_formulario_si_necesario(conn):
+    sincronizar_desde_nube_si_necesario(conn, forzar=True)
     respaldo_raw = request.form.get("respaldo_cliente", "").strip()
     if not respaldo_raw:
         return
     try:
         payload = json.loads(respaldo_raw)
-        aplicar_respaldo_en_db(conn, payload)
+        if aplicar_respaldo_en_db(conn, payload):
+            guardar_respaldo_nube(conn)
     except Exception:
         pass
 
@@ -311,8 +407,12 @@ def init_db():
             observaciones TEXT DEFAULT ''
         )
     """)
+    conn.commit()
 
-    # Insertar semilla solo una vez cuando se crea la base de datos por primera vez
+    # Restaurar primero desde el respaldo persistente en la nube para conservar proveedores, facturas y ganancias
+    sincronizar_desde_nube_si_necesario(conn, forzar=True)
+
+    # Insertar semilla solo una vez si no existe ningún respaldo previo en la nube ni en la base local
     semilla = cursor.execute("SELECT valor FROM meta_estado WHERE clave = 'semilla_cargada'").fetchone()
     if not semilla:
         cursor.execute("SELECT COUNT(*) as total FROM distribuidores")
@@ -341,7 +441,7 @@ def init_db():
             """, facturas_iniciales)
 
         cursor.execute("INSERT OR REPLACE INTO meta_estado (clave, valor) VALUES ('semilla_cargada', '1')")
-        cursor.execute("INSERT OR IGNORE INTO meta_estado (clave, valor) VALUES ('version_datos', '0')")
+        cursor.execute("INSERT OR IGNORE INTO meta_estado (clave, valor) VALUES ('version_datos', '1')")
 
     conn.commit()
     conn.close()
@@ -425,6 +525,7 @@ def index():
     las tablas de facturas, el módulo de ganancias diarias por turno/cajera y el balance mensual detallado.
     """
     conn = get_db_connection()
+    sincronizar_desde_nube_si_necesario(conn)
 
     # Mes seleccionado en el filtro para el cierre/comparación de fin de mes (por defecto el mes actual YYYY-MM)
     mes_actual = datetime.now().strftime("%Y-%m")
@@ -630,6 +731,42 @@ def index():
     fecha_hoy = datetime.now().strftime("%Y-%m-%d")
     fecha_defecto_ganancia = fecha_hoy if mes_filtro == mes_actual else f"{mes_filtro}-01"
 
+    # Meses que tienen facturas o ganancias registradas (accesos directos rápidos)
+    meses_facturas_rows = conn.execute("""
+        SELECT strftime('%Y-%m', fecha) AS mes, COUNT(*) AS cant_facturas
+        FROM facturas
+        WHERE LENGTH(fecha) >= 7
+        GROUP BY strftime('%Y-%m', fecha)
+    """).fetchall()
+    meses_ganancias_rows = conn.execute("""
+        SELECT strftime('%Y-%m', fecha) AS mes, COUNT(DISTINCT fecha) AS cant_dias
+        FROM ganancias_diarias
+        WHERE LENGTH(fecha) >= 7
+        GROUP BY strftime('%Y-%m', fecha)
+    """).fetchall()
+    meses_resumen_map = {}
+    for r in meses_facturas_rows:
+        if r["mes"]:
+            _, nom_es, _ = obtener_info_mes(r["mes"])
+            meses_resumen_map[r["mes"]] = {
+                "mes": r["mes"],
+                "nombre": nom_es,
+                "facturas": r["cant_facturas"],
+                "dias_ganancias": 0,
+            }
+    for r in meses_ganancias_rows:
+        if r["mes"]:
+            if r["mes"] not in meses_resumen_map:
+                _, nom_es, _ = obtener_info_mes(r["mes"])
+                meses_resumen_map[r["mes"]] = {
+                    "mes": r["mes"],
+                    "nombre": nom_es,
+                    "facturas": 0,
+                    "dias_ganancias": 0,
+                }
+            meses_resumen_map[r["mes"]]["dias_ganancias"] = r["cant_dias"]
+    meses_con_datos = sorted(meses_resumen_map.values(), key=lambda x: x["mes"], reverse=True)
+
     estado_respaldo = exportar_estado_completo(conn)
     conn.close()
 
@@ -666,6 +803,7 @@ def index():
         porcentaje_gastos_sobre_ganancias=porcentaje_gastos_sobre_ganancias,
         mes_filtro=mes_filtro,
         nombre_mes_es=nombre_mes_es,
+        meses_con_datos=meses_con_datos,
         distribuidor_filtro=distribuidor_filtro,
         seccion_activa=seccion_activa,
         fecha_hoy=fecha_hoy,
@@ -677,12 +815,15 @@ def index():
 @app.route("/api/sincronizar", methods=["POST"])
 def api_sincronizar():
     """
-    Sincroniza automáticamente el respaldo del navegador con el servidor si el contenedor gratuito
+    Sincroniza automáticamente el respaldo del navegador y la nube con el servidor si el contenedor gratuito
     de Render se reinició tras un período de inactividad o despliegue.
     """
     payload = request.get_json(silent=True) or {}
     conn = get_db_connection()
+    sincronizar_desde_nube_si_necesario(conn, forzar=True)
     restaurado = aplicar_respaldo_en_db(conn, payload)
+    if restaurado:
+        guardar_respaldo_nube(conn)
     estado = exportar_estado_completo(conn)
     conn.close()
     return jsonify({"ok": True, "restaurado": restaurado, "estado": estado})
@@ -711,6 +852,7 @@ def nuevo_distribuidor():
     """, (nombre, rut_empresa, telefono, rubro_insumo, fecha_registro))
     actualizar_version_datos(conn)
     conn.commit()
+    guardar_respaldo_nube(conn)
     conn.close()
 
     flash(f"Distribuidor '{nombre}' agregado correctamente a Panadería San Michell.", "success")
@@ -793,6 +935,7 @@ def nueva_factura():
     """, (int(distribuidor_id), numero_factura_final, fecha, tipo_frecuencia, detalle_pedido, monto_entero, medio_pago))
     actualizar_version_datos(conn)
     conn.commit()
+    guardar_respaldo_nube(conn)
     conn.close()
 
     # Redirigir manteniendo el mes de la factura recién ingresada para que el usuario la vea de inmediato
@@ -847,6 +990,7 @@ def editar_factura(factura_id):
     """, (int(distribuidor_id), numero_factura_final, fecha, tipo_frecuencia, detalle_pedido, monto_entero, medio_pago, factura_id))
     actualizar_version_datos(conn)
     conn.commit()
+    guardar_respaldo_nube(conn)
     conn.close()
 
     mes_factura = fecha[:7]
@@ -864,6 +1008,7 @@ def eliminar_factura(factura_id):
     conn.execute("DELETE FROM facturas WHERE id = ?", (factura_id,))
     actualizar_version_datos(conn)
     conn.commit()
+    guardar_respaldo_nube(conn)
     conn.close()
 
     flash("Factura eliminada correctamente.", "warning")
@@ -893,6 +1038,7 @@ def editar_distribuidor(distribuidor_id):
     """, (nombre, rut_empresa, telefono, rubro_insumo, distribuidor_id))
     actualizar_version_datos(conn)
     conn.commit()
+    guardar_respaldo_nube(conn)
     conn.close()
 
     flash(f"Proveedor '{nombre}' modificado correctamente.", "success")
@@ -910,6 +1056,7 @@ def eliminar_distribuidor(distribuidor_id):
     conn.execute("DELETE FROM distribuidores WHERE id = ?", (distribuidor_id,))
     actualizar_version_datos(conn)
     conn.commit()
+    guardar_respaldo_nube(conn)
     conn.close()
 
     flash("Distribuidor eliminado del registro.", "warning")
@@ -977,6 +1124,7 @@ def nueva_ganancia():
     """, (fecha, tipo_turno, cajera, monto_bruto, vales_nulos, total_final, observaciones))
     actualizar_version_datos(conn)
     conn.commit()
+    guardar_respaldo_nube(conn)
     conn.close()
 
     etiqueta_turno = f"Turno {tipo_turno}"
@@ -1043,6 +1191,7 @@ def editar_ganancia(ganancia_id):
     """, (fecha, tipo_turno, cajera, monto_bruto, vales_nulos, total_final, observaciones, ganancia_id))
     actualizar_version_datos(conn)
     conn.commit()
+    guardar_respaldo_nube(conn)
     conn.close()
 
     flash(
@@ -1064,6 +1213,7 @@ def eliminar_ganancia(ganancia_id):
     conn.execute("DELETE FROM ganancias_diarias WHERE id = ?", (ganancia_id,))
     actualizar_version_datos(conn)
     conn.commit()
+    guardar_respaldo_nube(conn)
     conn.close()
 
     flash("Registro de ganancia diaria eliminado correctamente.", "warning")

@@ -65,6 +65,27 @@
         {% endwith %}
         </div>
 
+        <!-- Accesos rápidos a meses que ya tienen facturas o ganancias ingresadas -->
+        {% if meses_con_datos %}
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3 no-print bg-white px-3 py-2 rounded-3 shadow-sm border">
+            <span class="small fw-bold text-bakery text-nowrap">
+                <i class="bi bi-calendar2-check me-1"></i>Meses con registros guardados:
+            </span>
+            {% for m in meses_con_datos %}
+                <a href="{{ url_for('index', mes=m.mes, seccion=seccion_activa) }}"
+                   class="btn btn-sm {% if m.mes == mes_filtro %}btn-bakery fw-bold{% else %}btn-outline-secondary{% endif %} py-0 px-2">
+                    {{ m.nombre }}
+                    {% if m.facturas > 0 %}
+                        <span class="badge {% if m.mes == mes_filtro %}bg-warning text-dark{% else %}bg-secondary{% endif %} ms-1">{{ m.facturas }} fact.</span>
+                    {% endif %}
+                    {% if m.dias_ganancias > 0 %}
+                        <span class="badge bg-success ms-1">{{ m.dias_ganancias }} días</span>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
         <!-- Balance Ejecutivo Rápido del Mes (Visible en todas las secciones) -->
         <div class="row g-3 mb-3 no-print">
             <div class="col-md-4">
