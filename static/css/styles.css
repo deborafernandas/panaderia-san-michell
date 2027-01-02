@@ -383,10 +383,10 @@ body {
 }
 
 /* ========================================================================= */
-/* LOGO EN INFORME PDF Y FOOTER                                              */
+/* LOGO EN INFORME PDF, DISEÑO 2 PÁGINAS CARTA Y FOOTER                      */
 /* ========================================================================= */
 .pdf-logo-img {
-    height: 68px;
+    height: 62px;
     width: auto;
     object-fit: contain;
     display: block;
@@ -404,19 +404,136 @@ body {
     border-radius: 6px;
 }
 
+/* Estructura visual de 2 hojas tamaño Carta en pantalla */
+.resumen-header-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 1rem;
+}
+
+.resumen-dos-col-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+}
+
+.resumen-turnos-cajeras-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 0.85rem;
+}
+
+.celda-turno-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.turno-cajera {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.turno-monto {
+    white-space: nowrap;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.hoja-carta-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--bakery-primary);
+    background-color: var(--bakery-gold-soft);
+    border: 1px solid #ead08a;
+    border-radius: 999px;
+    padding: 0.22rem 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+#hojaImpresionResumenMes.modo-carta-2p .hoja-carta {
+    background: #ffffff;
+    border: 1px solid #e2d5c5;
+    border-radius: 0.85rem;
+    padding: 1.35rem 1.5rem;
+    box-shadow: 0 4px 16px rgba(59, 32, 20, 0.06);
+}
+
+#hojaImpresionResumenMes.modo-carta-2p .hoja-carta-2 {
+    margin-top: 1.5rem;
+}
+
+#hojaImpresionResumenMes.modo-carta-2p .solo-informe-completo {
+    display: none !important;
+}
+
+#hojaImpresionResumenMes.modo-informe-completo .solo-modo-2p {
+    display: none !important;
+}
+
+.solo-impresion-2p {
+    display: none;
+}
+
+.caja-desglose-print {
+    border: 1px solid var(--bakery-border);
+    border-radius: 0.6rem;
+    padding: 0.65rem 0.9rem;
+    background-color: #fcfaf7;
+}
+
+.resumen-pie-cierre {
+    margin-top: 0.9rem;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid var(--bakery-primary);
+    border-radius: 0.6rem;
+    background-color: #faf5ee;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+@media (max-width: 767.98px) {
+    .resumen-header-grid,
+    .resumen-dos-col-grid,
+    .resumen-turnos-cajeras-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .hoja-carta {
+        padding: 1rem;
+    }
+}
+
 /* ========================================================================= */
-/* ESTILOS PARA IMPRESIÓN Y EXPORTACIÓN LIMPIA A PDF DEL RESUMEN MENSUAL     */
+/* ESTILOS PARA IMPRESIÓN Y EXPORTACIÓN LIMPIA A PDF (2 PÁGINAS TAMAÑO CARTA)*/
 /* ========================================================================= */
 @media print {
     @page {
-        size: auto;
-        margin: 12mm;
+        size: letter portrait;
+        margin: 9mm 10mm;
     }
 
     body {
         background: #ffffff !important;
-        color: #000000 !important;
-        font-size: 10.5pt;
+        background-image: none !important;
+        color: #111111 !important;
+        font-size: 10pt;
+        line-height: 1.24;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 
     .no-print,
@@ -444,37 +561,242 @@ body {
         box-shadow: none !important;
         border: none !important;
         margin: 0 !important;
+        background: #ffffff !important;
     }
 
     #hojaImpresionResumenMes {
         padding: 0 !important;
+        margin: 0 !important;
     }
 
-    .pdf-logo-img {
-        height: 62px !important;
+    .table-responsive {
+        overflow: visible !important;
+    }
+
+    .hoja-carta {
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+    }
+
+    /* Mantener grillas horizontales en tamaño Carta sin colapsar */
+    .resumen-header-grid {
+        display: grid !important;
+        grid-template-columns: 1fr auto !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
+
+    .resumen-dos-col-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+    }
+
+    .resumen-turnos-cajeras-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1.22fr !important;
+        gap: 8px !important;
+    }
+
+    /* Modo 2 páginas tamaño Carta con letra legible (9.6pt - 11.5pt) */
+    #hojaImpresionResumenMes.modo-carta-2p .hoja-carta-2 {
+        break-before: page;
+        page-break-before: always;
+        margin-top: 0 !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .solo-impresion-2p {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1.5px solid #3b2014;
+        padding-bottom: 4px;
+        margin-bottom: 8px;
+        font-size: 9.8pt;
+        font-weight: 700;
+        color: #3b2014 !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .encabezado-resumen-box {
+        padding-bottom: 7px !important;
+        margin-bottom: 9px !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .pdf-logo-img {
+        height: 50px !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .resumen-titulo-principal {
+        font-size: 14.5pt !important;
+        line-height: 1.1 !important;
+        margin-bottom: 2px !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .resumen-subtitulo {
+        font-size: 9.5pt !important;
+        margin-bottom: 1px !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .resumen-meta-box {
+        padding: 5px 10px !important;
+        font-size: 9.5pt !important;
+        line-height: 1.25 !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .resumen-meta-balance {
+        font-size: 11.5pt !important;
+        margin-top: 2px !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .bloque-p1 {
+        margin-bottom: 9px !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .resumen-sec-titulo {
+        font-size: 10pt !important;
+        margin-bottom: 4px !important;
+        color: #3b2014 !important;
+        break-after: avoid;
+        page-break-after: avoid;
     }
 
     .print-table {
         width: 100% !important;
         border-collapse: collapse !important;
-        font-size: 9.2pt;
+        font-size: 9.8pt !important;
+        margin-bottom: 0 !important;
     }
 
     .print-table th,
     .print-table td {
-        border: 1px solid #333333 !important;
-        padding: 5px 7px !important;
-        color: #000000 !important;
+        border: 1px solid #5a483f !important;
+        padding: 4px 6px !important;
+        color: #111111 !important;
+        line-height: 1.2 !important;
     }
 
-    .print-table thead th,
-    .print-table tfoot td {
-        background-color: #efefef !important;
+    .print-table td.text-danger {
+        color: #9e1c2b !important;
+    }
+
+    .print-table td.text-success {
+        color: #0f5c36 !important;
+    }
+
+    .print-table td.small,
+    .print-table .small {
+        font-size: 9.6pt !important;
+    }
+
+    .print-table thead th {
+        font-size: 9pt !important;
+        background-color: #efe7dd !important;
+        color: #2a1810 !important;
+        border-color: #3b2014 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
 
+    .print-table tfoot td {
+        background-color: #efe7dd !important;
+        font-size: 9.8pt !important;
+        border-top: 1.5px solid #3b2014 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Balance principal con jerarquía visual muy clara */
+    #hojaImpresionResumenMes.modo-carta-2p .tabla-balance-principal td {
+        padding: 4.5px 7px !important;
+        font-size: 10pt !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .tabla-balance-principal tfoot td {
+        padding: 5.5px 7px !important;
+        font-size: 10.4pt !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .tabla-balance-principal .monto-resultado-final {
+        font-size: 11.5pt !important;
+    }
+
+    /* Cajas compactas de desglose de facturas */
+    #hojaImpresionResumenMes.modo-carta-2p .caja-desglose-print {
+        padding: 5px 9px !important;
+        border: 1px solid #5a483f !important;
+        border-radius: 4px !important;
+        background-color: #faf6f1 !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .caja-desglose-print h6 {
+        font-size: 9.2pt !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 3px !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .caja-desglose-print .desglose-linea {
+        font-size: 9.6pt !important;
+        padding: 1.5px 0 !important;
+    }
+
+    /* Tabla diaria de Página 2: 31 días en letra cómoda (10pt) en 1 hoja Carta */
+    #hojaImpresionResumenMes.modo-carta-2p .tabla-diaria-compacta th {
+        padding: 4px 6px !important;
+        font-size: 9pt !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .tabla-diaria-compacta td {
+        padding: 3.8px 6px !important;
+        font-size: 10pt !important;
+        line-height: 1.2 !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .tabla-diaria-compacta tbody tr:nth-child(even) td {
+        background-color: #faf7f3 !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .tabla-diaria-compacta tfoot td {
+        padding: 5px 6px !important;
+        font-size: 10pt !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .resumen-pie-cierre {
+        margin-top: 10px !important;
+        padding: 7px 11px !important;
+        border: 1.5px solid #3b2014 !important;
+        border-radius: 4px !important;
+        background-color: #f8f3ec !important;
+        font-size: 10.2pt !important;
+    }
+
+    /* Ajuste suave automático si hay muchos proveedores en Página 1 (mantiene letra legible >= 9.4pt) */
+    #hojaImpresionResumenMes.modo-carta-2p .hoja-carta-1.print-denso-p1 .bloque-p1 {
+        margin-bottom: 6px !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .hoja-carta-1.print-denso-p1 .print-table td,
+    #hojaImpresionResumenMes.modo-carta-2p .hoja-carta-1.print-denso-p1 .print-table th {
+        padding: 2.5px 5px !important;
+        font-size: 9.4pt !important;
+    }
+
+    #hojaImpresionResumenMes.modo-carta-2p .hoja-carta-1.print-denso-p1 .pdf-logo-img {
+        height: 44px !important;
+    }
+
+    /* Anexo opcional en página aparte cuando está activado */
+    .anexo-facturas-bloque {
+        break-before: page;
+        page-break-before: always;
+        margin-top: 0 !important;
+    }
+
     tr {
+        break-inside: avoid;
         page-break-inside: avoid;
     }
 }

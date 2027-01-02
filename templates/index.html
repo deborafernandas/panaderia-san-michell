@@ -1339,393 +1339,509 @@
         </div><!-- Fin #panel-ganancias -->
 
         <!-- ========================================================================= -->
-        <!-- APARTADO 3: RESUMEN DEL MES Y BALANCE DETALLADO (GANANCIAS - FACTURAS)    -->
+        <!-- APARTADO 3: RESUMEN DEL MES Y BALANCE DETALLADO (2 PÁGINAS TAMAÑO CARTA)  -->
         <!-- ========================================================================= -->
         <div class="tab-pane fade {% if seccion_activa == 'resumen' %}show active{% endif %}" id="panel-resumen" role="tabpanel">
         <div class="card border-0 shadow-sm mb-5 print-report-card" id="apartadoResumenMensualPDF">
             <div class="card-header bg-dark text-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2 no-print">
                 <div>
                     <h5 class="mb-0 fw-bold">
-                        <i class="bi bi-file-earmark-pdf-fill me-2 text-warning"></i>Resumen Mensual Completo y Balance Final ({{ nombre_mes_es }})
+                        <i class="bi bi-file-earmark-pdf-fill me-2 text-warning"></i>Resumen Mensual y Balance Final ({{ nombre_mes_es }})
                     </h5>
                     <small class="text-white-50">
-                        Informe detallado de ganancias diarias (turnos, cajeras y vales nulos) restando los gastos totales de las facturas del mes, listo para imprimir o guardar en PDF.
+                        Optimizado para imprimir en <strong>2 páginas tamaño Carta</strong> con letra legible (o en formato completo con anexo de facturas).
                     </small>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <button type="button" class="btn btn-warning fw-bold shadow-sm" onclick="imprimirResumenMensual()">
-                        <i class="bi bi-printer-fill me-1"></i>Imprimir / Guardar Resumen en PDF
+                        <i class="bi bi-printer-fill me-1"></i><span id="texto_btn_imprimir_resumen">Imprimir / PDF (2 Páginas Carta)</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Controles de secciones visibles en pantalla y en la impresión PDF -->
-            <div class="bg-light border-bottom px-4 py-2 no-print">
-                <div class="d-flex flex-wrap align-items-center gap-3 small">
-                    <span class="fw-bold text-bakery"><i class="bi bi-sliders me-1"></i>Incluir en el informe / PDF:</span>
+            <!-- Selector de Formato de Impresión y Secciones Visibles -->
+            <div class="bg-light border-bottom px-4 py-3 no-print">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="small fw-bold text-bakery"><i class="bi bi-file-earmark-text me-1"></i>Formato de impresión:</span>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Formato de impresión del resumen">
+                            <button type="button" id="btn_modo_resumen_2p" class="btn btn-bakery active" onclick="cambiarModoImpresionResumen('carta2p')">
+                                <i class="bi bi-files me-1"></i>Resumen 2 Páginas (Tamaño Carta)
+                            </button>
+                            <button type="button" id="btn_modo_resumen_completo" class="btn btn-outline-secondary bg-white" onclick="cambiarModoImpresionResumen('completo')">
+                                <i class="bi bi-list-columns-reverse me-1"></i>Informe Completo (con Anexo Facturas)
+                            </button>
+                        </div>
+                    </div>
+                    <span id="badge_info_formato_impresion" class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                        <i class="bi bi-check-circle-fill me-1"></i>2 hojas tamaño Carta · Letra legible (10 pt)
+                    </span>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-3 small pt-2 border-top">
+                    <span class="fw-bold text-bakery"><i class="bi bi-sliders me-1"></i>Secciones:</span>
                     <div class="form-check form-check-inline mb-0">
                         <input class="form-check-input" type="checkbox" id="chk_sec_turnos_cajeras" checked onchange="toggleSeccionImpresion('sec_resumen_turnos_cajeras', this.checked)">
                         <label class="form-check-label" for="chk_sec_turnos_cajeras">Turnos y Cajeras</label>
                     </div>
                     <div class="form-check form-check-inline mb-0">
-                        <input class="form-check-input" type="checkbox" id="chk_sec_dia_por_dia" checked onchange="toggleSeccionImpresion('sec_resumen_dia_por_dia', this.checked)">
-                        <label class="form-check-label" for="chk_sec_dia_por_dia">Detalle Día por Día de Ganancias</label>
-                    </div>
-                    <div class="form-check form-check-inline mb-0">
                         <input class="form-check-input" type="checkbox" id="chk_sec_proveedores" checked onchange="toggleSeccionImpresion('sec_resumen_proveedores', this.checked)">
-                        <label class="form-check-label" for="chk_sec_proveedores">Facturas por Proveedor</label>
+                        <label class="form-check-label" for="chk_sec_proveedores">Gastos por Proveedor</label>
                     </div>
                     <div class="form-check form-check-inline mb-0">
-                        <input class="form-check-input" type="checkbox" id="chk_sec_listado_facturas" checked onchange="toggleSeccionImpresion('sec_resumen_listado_facturas', this.checked)">
-                        <label class="form-check-label" for="chk_sec_listado_facturas">Listado Completo de Facturas</label>
+                        <input class="form-check-input" type="checkbox" id="chk_sec_dia_por_dia" checked onchange="toggleSeccionDiaPorDia(this.checked)">
+                        <label class="form-check-label" for="chk_sec_dia_por_dia">Detalle Diario de Ganancias (Pág. 2)</label>
+                    </div>
+                    <div class="form-check form-check-inline mb-0">
+                        <input class="form-check-input" type="checkbox" id="chk_sec_listado_facturas" onchange="toggleSeccionImpresion('sec_resumen_listado_facturas', this.checked)">
+                        <label class="form-check-label" for="chk_sec_listado_facturas">Anexo: Listado Individual de Facturas <span class="text-muted">(páginas extra)</span></label>
                     </div>
                 </div>
             </div>
 
-            <div class="card-body p-4" id="hojaImpresionResumenMes">
-                <!-- Encabezado formal del Informe Mensual (visible en pantalla y al imprimir/PDF) -->
-                <div class="border-bottom border-2 border-dark pb-3 mb-4">
-                    <div class="row align-items-center g-3">
-                        <div class="col-md-7">
+            <div class="card-body p-4 modo-carta-2p" id="hojaImpresionResumenMes">
+
+                <!-- ========================================================= -->
+                <!-- PÁGINA 1 (TAMAÑO CARTA): BALANCE, TURNOS, CAJERAS Y PROVEEDORES -->
+                <!-- ========================================================= -->
+                <div class="hoja-carta hoja-carta-1" id="paginaResumen1">
+                    <div class="hoja-carta-badge no-print solo-modo-2p">
+                        <i class="bi bi-file-earmark"></i>Hoja 1 de 2 · Tamaño Carta — Balance General, Turnos, Cajeras y Proveedores
+                    </div>
+
+                    <!-- Encabezado formal del Informe Mensual -->
+                    <div class="border-bottom border-2 border-dark pb-3 mb-3 encabezado-resumen-box">
+                        <div class="resumen-header-grid">
                             <div class="d-flex align-items-center gap-3">
                                 <img src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="Logo Panadería San Michell" class="pdf-logo-img rounded border p-1 bg-white">
                                 <div>
-                                    <h3 class="fw-bold font-display mb-1" style="letter-spacing: 0.2px;">
+                                    <h3 class="fw-bold font-display mb-1 resumen-titulo-principal" style="letter-spacing: 0.2px;">
                                         Panadería San Michell
                                     </h3>
-                                    <div class="fw-semibold text-uppercase small text-bakery mb-1">
+                                    <div class="fw-semibold text-uppercase small text-bakery mb-1 resumen-subtitulo">
                                         Resumen Mensual de Ganancias, Facturas y Balance General
                                     </div>
-                                    <p class="text-muted mb-0 small">
+                                    <p class="text-muted mb-0 small resumen-subtitulo">
                                         Fecha de emisión: <strong>{{ fecha_hoy }}</strong>
                                     </p>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-md-5 text-md-end">
-                            <div class="d-inline-block border border-dark rounded-2 px-3 py-2 bg-light text-start">
+                            <div class="border border-dark rounded-2 px-3 py-2 bg-light text-start resumen-meta-box">
                                 <div class="small text-uppercase text-muted fw-bold">Período: <span class="text-dark">{{ nombre_mes_es }} ({{ mes_filtro }})</span></div>
-                                <div class="small text-muted">Días con ganancias: <strong class="text-dark">{{ dias_registrados_mes }} / {{ total_dias_mes }}</strong> | Facturas: <strong class="text-dark">{{ todas_facturas_mes | length }}</strong></div>
-                                <div class="fs-5 fw-bold mt-1 {% if balance_neto_mes >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                <div class="small text-muted">Días con ganancias: <strong class="text-dark">{{ dias_registrados_mes }}/{{ total_dias_mes }}</strong> · Facturas: <strong class="text-dark">{{ todas_facturas_mes | length }}</strong></div>
+                                <div class="fs-5 fw-bold mt-1 resumen-meta-balance {% if balance_neto_mes >= 0 %}text-success{% else %}text-danger{% endif %}">
                                     Balance Neto: {{ balance_neto_mes | moneda }}
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- BLOQUE 1: ESTADO DE RESULTADOS / BALANCE FINAL DEL MES (GANANCIAS - GASTOS FACTURAS) -->
-                <div class="mb-4">
-                    <h6 class="fw-bold text-uppercase mb-2 text-bakery">
-                        <i class="bi bi-calculator-fill me-1"></i>1. Balance Final del Mes (Ganancias Netas − Gastos Totales de Facturas)
-                    </h6>
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-sm align-middle mb-2 print-table">
-                            <thead class="table-dark small text-uppercase">
-                                <tr>
-                                    <th>Concepto Financiero del Mes ({{ nombre_mes_es }})</th>
-                                    <th>Detalle</th>
-                                    <th class="text-end" style="width: 190px;">Monto ($)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td class="fw-semibold">(+) Total Ganancias Brutas en Caja</td>
-                                    <td class="small text-muted">{{ ganancias_mes | length }} turno(s) registrado(s) en {{ dias_registrados_mes }} día(s)</td>
-                                    <td class="text-end fw-semibold">{{ total_ganancias_bruto_mes | moneda }}</td>
-                                </tr>
-                                <tr>
-                                    <td class="fw-semibold text-danger">(-) Total Vales Nulos Descontados</td>
-                                    <td class="small text-muted">Descontados automáticamente del total de caja</td>
-                                    <td class="text-end fw-semibold text-danger">-{{ total_vales_nulos_mes | moneda }}</td>
-                                </tr>
-                                <tr class="table-success">
-                                    <td class="fw-bold">(=) TOTAL GANANCIAS NETAS DEL MES (CAJA FINAL)</td>
-                                    <td class="small">Promedio diario: <strong>{{ promedio_ganancia_diaria | moneda }}</strong></td>
-                                    <td class="text-end fw-bold fs-6 text-success">{{ total_ganancias_neto_mes | moneda }}</td>
-                                </tr>
-                                <tr class="table-warning">
-                                    <td class="fw-bold">(-) TOTAL GASTOS EN FACTURAS INGRESADAS</td>
-                                    <td class="small">
-                                        {{ todas_facturas_mes | length }} factura(s) totales del mes
-                                        (Diarias: {{ totales_frecuencia_mes_completo['Diaria'] | moneda }},
-                                        Semanales: {{ totales_frecuencia_mes_completo['Semanal'] | moneda }},
-                                        Mensuales: {{ totales_frecuencia_mes_completo['Mensual'] | moneda }})
-                                    </td>
-                                    <td class="text-end fw-bold fs-6 text-danger">-{{ total_gastos_facturas_mes_completo | moneda }}</td>
-                                </tr>
-                            </tbody>
-                            <tfoot>
-                                <tr class="{% if balance_neto_mes >= 0 %}table-success{% else %}table-danger{% endif %} border-top border-2 border-dark">
-                                    <td class="fw-bold fs-6 text-uppercase">
-                                        (=) RESULTADO NETO DEL MES (GANANCIAS − GASTOS FACTURAS)
-                                    </td>
-                                    <td class="small fw-semibold">
-                                        {% if balance_neto_mes >= 0 %}
-                                            SUPERÁVIT / GANANCIA LÍQUIDA · Margen neto: {{ margen_neto_pct }}% · Gastos representan {{ porcentaje_gastos_sobre_ganancias }}% de las ganancias
-                                        {% else %}
-                                            DÉFICIT / SALDO NEGATIVO · Los gastos en facturas superan las ganancias netas registradas
-                                        {% endif %}
-                                    </td>
-                                    <td class="text-end fw-bold fs-5 {% if balance_neto_mes >= 0 %}text-success{% else %}text-danger{% endif %}">
-                                        {{ balance_neto_mes | moneda }}
-                                    </td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- BLOQUE 2: DESGLOSE POR TIPO DE TURNO Y POR CAJERA -->
-                <div id="sec_resumen_turnos_cajeras" class="mb-4">
-                    <div class="row g-3">
-                        <div class="col-md-5">
-                            <h6 class="fw-bold text-uppercase mb-2 text-bakery">
-                                <i class="bi bi-clock-history me-1"></i>2. Ganancias por Tipo de Turno
-                            </h6>
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-sm align-middle mb-0 print-table">
-                                    <thead class="table-light small text-uppercase">
-                                        <tr>
-                                            <th>Turno</th>
-                                            <th class="text-center">Cant.</th>
-                                            <th class="text-end">Bruto</th>
-                                            <th class="text-end">Vales Nulos</th>
-                                            <th class="text-end">Total Final</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for nombre_t in ['Mañana', 'Tarde', 'Completo'] %}
-                                            {% set t = resumen_turnos[nombre_t] %}
-                                            <tr>
-                                                <td class="fw-semibold">Turno {{ nombre_t }}</td>
-                                                <td class="text-center">{{ t.cantidad }}</td>
-                                                <td class="text-end small">{{ t.monto_bruto | moneda }}</td>
-                                                <td class="text-end small text-danger">-{{ t.vales_nulos | moneda }}</td>
-                                                <td class="text-end fw-bold">{{ t.total_final | moneda }}</td>
-                                            </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                    <tfoot class="table-light fw-bold">
-                                        <tr>
-                                            <td>Total</td>
-                                            <td class="text-center">{{ ganancias_mes | length }}</td>
-                                            <td class="text-end">{{ total_ganancias_bruto_mes | moneda }}</td>
-                                            <td class="text-end text-danger">-{{ total_vales_nulos_mes | moneda }}</td>
-                                            <td class="text-end">{{ total_ganancias_neto_mes | moneda }}</td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
-                            </div>
-                        </div>
-                        <div class="col-md-7">
-                            <h6 class="fw-bold text-uppercase mb-2 text-bakery">
-                                <i class="bi bi-person-badge me-1"></i>3. Desglose de Ganancias por Cajera
-                            </h6>
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-sm align-middle mb-0 print-table">
-                                    <thead class="table-light small text-uppercase">
-                                        <tr>
-                                            <th>Cajera</th>
-                                            <th class="text-center">M / T / C</th>
-                                            <th class="text-end">Bruto</th>
-                                            <th class="text-end">Vales Nulos</th>
-                                            <th class="text-end">Total Final</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% if resumen_cajeras %}
-                                            {% for c in resumen_cajeras %}
-                                                <tr>
-                                                    <td class="fw-semibold">{{ c.nombre }}</td>
-                                                    <td class="text-center small">{{ c.turnos_manana }} / {{ c.turnos_tarde }} / {{ c.turnos_completo }}</td>
-                                                    <td class="text-end small">{{ c.monto_bruto | moneda }}</td>
-                                                    <td class="text-end small text-danger">-{{ c.vales_nulos | moneda }}</td>
-                                                    <td class="text-end fw-bold">{{ c.total_final | moneda }}</td>
-                                                </tr>
-                                            {% endfor %}
-                                        {% else %}
-                                            <tr>
-                                                <td colspan="5" class="text-center text-muted py-2 small">Sin registros de cajeras en este mes.</td>
-                                            </tr>
-                                        {% endif %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- BLOQUE 3: DETALLE CRONOLÓGICO DÍA POR DÍA DE GANANCIAS DEL MES -->
-                <div id="sec_resumen_dia_por_dia" class="mb-4">
-                    <h6 class="fw-bold text-uppercase mb-2 text-bakery">
-                        <i class="bi bi-calendar3 me-1"></i>4. Detalle Día por Día de Ganancias ({{ nombre_mes_es }})
-                    </h6>
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-sm align-middle mb-0 print-table">
-                            <thead class="table-light small text-uppercase">
-                                <tr>
-                                    <th>Fecha</th>
-                                    <th>Día</th>
-                                    <th>Turno</th>
-                                    <th>Cajera</th>
-                                    <th class="text-end">Monto Bruto</th>
-                                    <th class="text-end">Vales Nulos (-)</th>
-                                    <th class="text-end">Total Turno</th>
-                                    <th class="text-end">Total del Día</th>
-                                    <th>Observaciones</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% if ganancias_por_dia %}
-                                    {% for dia in ganancias_por_dia %}
-                                        {% for reg in dia.registros %}
-                                            <tr>
-                                                {% if loop.first %}
-                                                    <td class="fw-semibold text-nowrap" rowspan="{{ dia.registros | length }}">{{ dia.fecha_legible }}</td>
-                                                    <td class="small" rowspan="{{ dia.registros | length }}">{{ dia.dia_semana }}</td>
-                                                {% endif %}
-                                                <td class="small fw-semibold">Turno {{ reg.tipo_turno }}</td>
-                                                <td>{{ reg.cajera }}</td>
-                                                <td class="text-end small">{{ reg.monto_bruto | moneda }}</td>
-                                                <td class="text-end small text-danger">-{{ reg.vales_nulos | moneda }}</td>
-                                                <td class="text-end fw-semibold">{{ reg.total_final | moneda }}</td>
-                                                {% if loop.first %}
-                                                    <td class="text-end fw-bold" rowspan="{{ dia.registros | length }}">{{ dia.total_final_dia | moneda }}</td>
-                                                {% endif %}
-                                                <td class="small text-muted">{{ reg.observaciones or '-' }}</td>
-                                            </tr>
-                                        {% endfor %}
-                                    {% endfor %}
-                                {% else %}
+                    <!-- BLOQUE 1: ESTADO DE RESULTADOS / BALANCE FINAL DEL MES -->
+                    <div class="mb-3 bloque-p1">
+                        <h6 class="fw-bold text-uppercase mb-2 text-bakery resumen-sec-titulo">
+                            <i class="bi bi-calculator-fill me-1"></i>1. Balance Final del Mes (Ganancias Netas − Gastos en Facturas)
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm align-middle mb-0 print-table tabla-balance-principal">
+                                <thead class="table-light small text-uppercase">
                                     <tr>
-                                        <td colspan="9" class="text-center text-muted py-3">No hay ganancias diarias registradas en {{ nombre_mes_es }}.</td>
+                                        <th style="width: 38%;">Concepto Financiero ({{ nombre_mes_es }})</th>
+                                        <th>Detalle</th>
+                                        <th class="text-end" style="width: 145px;">Monto ($)</th>
                                     </tr>
-                                {% endif %}
-                            </tbody>
-                            {% if ganancias_por_dia %}
-                            <tfoot class="table-light fw-bold">
-                                <tr>
-                                    <td colspan="4" class="text-end text-uppercase">Totales Ganancias ({{ dias_registrados_mes }} días):</td>
-                                    <td class="text-end">{{ total_ganancias_bruto_mes | moneda }}</td>
-                                    <td class="text-end text-danger">-{{ total_vales_nulos_mes | moneda }}</td>
-                                    <td class="text-end">{{ total_ganancias_neto_mes | moneda }}</td>
-                                    <td class="text-end fs-6">{{ total_ganancias_neto_mes | moneda }}</td>
-                                    <td></td>
-                                </tr>
-                            </tfoot>
-                            {% endif %}
-                        </table>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-semibold">(+) Ganancias Brutas en Caja</td>
+                                        <td class="text-muted">{{ ganancias_mes | length }} turno(s) en {{ dias_registrados_mes }} día(s) registrado(s)</td>
+                                        <td class="text-end fw-semibold text-nowrap">{{ total_ganancias_bruto_mes | moneda }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-semibold text-danger">(-) Vales Nulos Descontados</td>
+                                        <td class="text-muted">Descontados automáticamente del total de caja</td>
+                                        <td class="text-end fw-semibold text-danger text-nowrap">-{{ total_vales_nulos_mes | moneda }}</td>
+                                    </tr>
+                                    <tr class="table-success">
+                                        <td class="fw-bold">(=) TOTAL GANANCIAS NETAS</td>
+                                        <td>Promedio diario: <strong>{{ promedio_ganancia_diaria | moneda }}</strong></td>
+                                        <td class="text-end fw-bold text-success text-nowrap">{{ total_ganancias_neto_mes | moneda }}</td>
+                                    </tr>
+                                    <tr class="table-warning">
+                                        <td class="fw-bold">(-) TOTAL GASTOS EN FACTURAS</td>
+                                        <td>{{ todas_facturas_mes | length }} factura(s) totales registradas en el mes</td>
+                                        <td class="text-end fw-bold text-danger text-nowrap">-{{ total_gastos_facturas_mes_completo | moneda }}</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="{% if balance_neto_mes >= 0 %}table-success{% else %}table-danger{% endif %} border-top border-2 border-dark">
+                                        <td class="fw-bold text-uppercase">
+                                            (=) RESULTADO NETO DEL MES
+                                        </td>
+                                        <td class="fw-semibold">
+                                            {% if balance_neto_mes >= 0 %}
+                                                SUPERÁVIT · Margen: {{ margen_neto_pct }}% · Gastos: {{ porcentaje_gastos_sobre_ganancias }}%
+                                            {% else %}
+                                                DÉFICIT · Gastos superan las ganancias netas
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end fw-bold monto-resultado-final text-nowrap {% if balance_neto_mes >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                            {{ balance_neto_mes | moneda }}
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
                     </div>
-                </div>
 
-                <!-- BLOQUE 4: DESGLOSE DE GASTOS EN FACTURAS DEL MES -->
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <div class="border rounded-2 p-3 h-100 bg-light bg-opacity-50">
-                            <h6 class="fw-bold text-uppercase small border-bottom pb-2 mb-2">
-                                <i class="bi bi-calendar2-week me-1"></i>Desglose de Facturas por Clasificación
+                    <!-- BLOQUE 1B: DESGLOSE RÁPIDO DE FACTURAS (2 COLUMNAS PARALELAS) -->
+                    <div class="resumen-dos-col-grid mb-3 bloque-p1">
+                        <div class="caja-desglose-print">
+                            <h6 class="fw-bold text-uppercase small border-bottom pb-1 mb-1 text-bakery">
+                                <i class="bi bi-calendar2-week me-1"></i>Facturas por Clasificación
                             </h6>
-                            <div class="d-flex justify-content-between small py-1 border-bottom">
-                                <span>Facturas Diarias:</span>
+                            <div class="d-flex justify-content-between py-1 border-bottom desglose-linea">
+                                <span>Diarias:</span>
                                 <strong>{{ totales_frecuencia_mes_completo['Diaria'] | moneda }}</strong>
                             </div>
-                            <div class="d-flex justify-content-between small py-1 border-bottom">
-                                <span>Facturas Semanales:</span>
+                            <div class="d-flex justify-content-between py-1 border-bottom desglose-linea">
+                                <span>Semanales:</span>
                                 <strong>{{ totales_frecuencia_mes_completo['Semanal'] | moneda }}</strong>
                             </div>
-                            <div class="d-flex justify-content-between small py-1">
-                                <span>Facturas Mensuales:</span>
+                            <div class="d-flex justify-content-between pt-1 desglose-linea">
+                                <span>Mensuales:</span>
                                 <strong>{{ totales_frecuencia_mes_completo['Mensual'] | moneda }}</strong>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="border rounded-2 p-3 h-100 bg-light bg-opacity-50">
-                            <h6 class="fw-bold text-uppercase small border-bottom pb-2 mb-2">
-                                <i class="bi bi-wallet2 me-1"></i>Desglose de Facturas por Medio de Pago
+                        <div class="caja-desglose-print">
+                            <h6 class="fw-bold text-uppercase small border-bottom pb-1 mb-1 text-bakery">
+                                <i class="bi bi-wallet2 me-1"></i>Facturas por Medio de Pago
                             </h6>
-                            <div class="d-flex justify-content-between small py-1 border-bottom">
-                                <span>Pago en Efectivo:</span>
+                            <div class="d-flex justify-content-between py-1 border-bottom desglose-linea">
+                                <span>Efectivo:</span>
                                 <strong>{{ totales_pago_mes_completo['Efectivo'] | moneda }}</strong>
                             </div>
-                            <div class="d-flex justify-content-between small py-1 border-bottom">
-                                <span>Pago con Cheque:</span>
+                            <div class="d-flex justify-content-between py-1 border-bottom desglose-linea">
+                                <span>Cheque:</span>
                                 <strong>{{ totales_pago_mes_completo['Cheque'] | moneda }}</strong>
                             </div>
-                            <div class="d-flex justify-content-between small py-1">
-                                <span>Pago por Transferencia:</span>
+                            <div class="d-flex justify-content-between pt-1 desglose-linea">
+                                <span>Transferencia:</span>
                                 <strong>{{ totales_pago_mes_completo['Transferencia'] | moneda }}</strong>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Tabla Resumen por Proveedor con Números de Factura y Monto Total -->
-                <div id="sec_resumen_proveedores" class="mb-4">
-                    <h6 class="fw-bold text-uppercase mb-2 text-bakery">
-                        <i class="bi bi-building-check me-1"></i>5. Resumen de Facturas y Gastos por Proveedor ({{ nombre_mes_es }})
-                    </h6>
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-sm align-middle mb-0 print-table">
-                            <thead class="table-light small text-uppercase">
-                                <tr>
-                                    <th>Proveedor / Distribuidor</th>
-                                    <th>Rubro / Insumos</th>
-                                    <th class="text-center">Cant. Registros</th>
-                                    <th>N° de Facturas del Mes</th>
-                                    <th class="text-end">Efectivo</th>
-                                    <th class="text-end">Cheque</th>
-                                    <th class="text-end">Transferencia</th>
-                                    <th class="text-end">Monto Total</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% set ns = namespace(hay_proveedores_con_gasto=false) %}
-                                {% for d in comparativa_distribuidores %}
-                                    {% if d.cantidad_pedidos > 0 or d.total_gastado > 0 %}
-                                        {% set ns.hay_proveedores_con_gasto = true %}
+                    <!-- BLOQUE 2 Y 3: GANANCIAS POR TIPO DE TURNO Y POR CAJERA (2 COLUMNAS PARALELAS) -->
+                    <div id="sec_resumen_turnos_cajeras" class="mb-3 bloque-p1">
+                        <div class="resumen-turnos-cajeras-grid">
+                            <div>
+                                <h6 class="fw-bold text-uppercase mb-2 text-bakery resumen-sec-titulo">
+                                    <i class="bi bi-clock-history me-1"></i>2. Ganancias por Turno
+                                </h6>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-sm align-middle mb-0 print-table">
+                                        <thead class="table-light small text-uppercase">
+                                            <tr>
+                                                <th>Turno</th>
+                                                <th class="text-center">Cant.</th>
+                                                <th class="text-end solo-informe-completo">Bruto</th>
+                                                <th class="text-end">Vales (-)</th>
+                                                <th class="text-end">Total Final</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for nombre_t in ['Mañana', 'Tarde', 'Completo'] %}
+                                                {% set t = resumen_turnos[nombre_t] %}
+                                                <tr>
+                                                    <td class="fw-semibold">{{ nombre_t }}</td>
+                                                    <td class="text-center">{{ t.cantidad }}</td>
+                                                    <td class="text-end solo-informe-completo text-nowrap">{{ t.monto_bruto | moneda }}</td>
+                                                    <td class="text-end text-danger text-nowrap">{% if t.vales_nulos > 0 %}-{{ t.vales_nulos | moneda }}{% else %}$0{% endif %}</td>
+                                                    <td class="text-end fw-bold text-nowrap">{{ t.total_final | moneda }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                        <tfoot class="table-light fw-bold">
+                                            <tr>
+                                                <td>Total</td>
+                                                <td class="text-center">{{ ganancias_mes | length }}</td>
+                                                <td class="text-end solo-informe-completo text-nowrap">{{ total_ganancias_bruto_mes | moneda }}</td>
+                                                <td class="text-end text-danger text-nowrap">-{{ total_vales_nulos_mes | moneda }}</td>
+                                                <td class="text-end text-nowrap">{{ total_ganancias_neto_mes | moneda }}</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-uppercase mb-2 text-bakery resumen-sec-titulo">
+                                    <i class="bi bi-person-badge me-1"></i>3. Ganancias por Cajera
+                                </h6>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-sm align-middle mb-0 print-table">
+                                        <thead class="table-light small text-uppercase">
+                                            <tr>
+                                                <th>Cajera</th>
+                                                <th class="text-center text-nowrap">M / T / C</th>
+                                                <th class="text-end solo-informe-completo">Bruto</th>
+                                                <th class="text-end">Vales (-)</th>
+                                                <th class="text-end">Total Final</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% if resumen_cajeras %}
+                                                {% for c in resumen_cajeras %}
+                                                    <tr>
+                                                        <td class="fw-semibold">{{ c.nombre }}</td>
+                                                        <td class="text-center text-nowrap">{{ c.turnos_manana }}/{{ c.turnos_tarde }}/{{ c.turnos_completo }}</td>
+                                                        <td class="text-end solo-informe-completo text-nowrap">{{ c.monto_bruto | moneda }}</td>
+                                                        <td class="text-end text-danger text-nowrap">{% if c.vales_nulos > 0 %}-{{ c.vales_nulos | moneda }}{% else %}$0{% endif %}</td>
+                                                        <td class="text-end fw-bold text-nowrap">{{ c.total_final | moneda }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                            {% else %}
+                                                <tr>
+                                                    <td colspan="5" class="text-center text-muted py-2">Sin registros de cajeras en este mes.</td>
+                                                </tr>
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 4: RESUMEN DE GASTOS POR PROVEEDOR -->
+                    <div id="sec_resumen_proveedores" class="bloque-p1 mb-0">
+                        <h6 class="fw-bold text-uppercase mb-2 text-bakery resumen-sec-titulo">
+                            <i class="bi bi-building-check me-1"></i>4. Resumen de Gastos por Proveedor ({{ nombre_mes_es }})
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm align-middle mb-0 print-table">
+                                <thead class="table-light small text-uppercase">
+                                    <tr>
+                                        <th>Proveedor / Distribuidor</th>
+                                        <th class="solo-informe-completo">Rubro / Insumos</th>
+                                        <th class="text-center">Cant.</th>
+                                        <th class="solo-informe-completo">N° de Facturas</th>
+                                        <th class="text-end">Efectivo</th>
+                                        <th class="text-end">Cheque</th>
+                                        <th class="text-end">Transf.</th>
+                                        <th class="text-end">Total</th>
+                                        <th class="text-end">%</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% set ns = namespace(hay_proveedores_con_gasto=false) %}
+                                    {% for d in comparativa_distribuidores %}
+                                        {% if d.cantidad_pedidos > 0 or d.total_gastado > 0 %}
+                                            {% set ns.hay_proveedores_con_gasto = true %}
+                                            {% set pct_prov = ((d.total_gastado / total_gastos_facturas_mes_completo * 100) | round(1)) if total_gastos_facturas_mes_completo > 0 else 0 %}
+                                            <tr>
+                                                <td class="fw-bold">{{ d.nombre }}</td>
+                                                <td class="solo-informe-completo text-muted">{{ d.rubro_insumo }}</td>
+                                                <td class="text-center fw-semibold">{{ d.cantidad_pedidos }}</td>
+                                                <td class="solo-informe-completo"><span class="font-monospace">{{ d.lista_numeros_facturas or '-' }}</span></td>
+                                                <td class="text-end text-nowrap">{{ d.pago_efectivo | moneda }}</td>
+                                                <td class="text-end text-nowrap">{{ d.pago_cheque | moneda }}</td>
+                                                <td class="text-end text-nowrap">{{ d.pago_transferencia | moneda }}</td>
+                                                <td class="text-end fw-bold text-nowrap">{{ d.total_gastado | moneda }}</td>
+                                                <td class="text-end text-nowrap">{{ pct_prov }}%</td>
+                                            </tr>
+                                        {% endif %}
+                                    {% endfor %}
+                                    {% if not ns.hay_proveedores_con_gasto %}
                                         <tr>
-                                            <td class="fw-bold">{{ d.nombre }}</td>
-                                            <td class="small text-muted">{{ d.rubro_insumo }}</td>
-                                            <td class="text-center fw-semibold">{{ d.cantidad_pedidos }}</td>
-                                            <td class="small">
-                                                <span class="font-monospace">{{ d.lista_numeros_facturas or '-' }}</span>
+                                            <td colspan="9" class="text-center text-muted py-3">
+                                                No hay facturas registradas en el período {{ nombre_mes_es }}.
                                             </td>
-                                            <td class="text-end small">{{ d.pago_efectivo | moneda }}</td>
-                                            <td class="text-end small">{{ d.pago_cheque | moneda }}</td>
-                                            <td class="text-end small">{{ d.pago_transferencia | moneda }}</td>
-                                            <td class="text-end fw-bold">{{ d.total_gastado | moneda }}</td>
                                         </tr>
                                     {% endif %}
-                                {% endfor %}
-                                {% if not ns.hay_proveedores_con_gasto %}
+                                </tbody>
+                                {% if ns.hay_proveedores_con_gasto %}
+                                <tfoot class="table-light fw-bold">
                                     <tr>
-                                        <td colspan="8" class="text-center text-muted py-3">
-                                            No hay facturas registradas en el período {{ nombre_mes_es }}.
-                                        </td>
+                                        <td class="text-uppercase">Totales Gastos Facturas</td>
+                                        <td class="solo-informe-completo"></td>
+                                        <td class="text-center">{{ todas_facturas_mes | length }}</td>
+                                        <td class="solo-informe-completo"></td>
+                                        <td class="text-end text-nowrap">{{ totales_pago_mes_completo['Efectivo'] | moneda }}</td>
+                                        <td class="text-end text-nowrap">{{ totales_pago_mes_completo['Cheque'] | moneda }}</td>
+                                        <td class="text-end text-nowrap">{{ totales_pago_mes_completo['Transferencia'] | moneda }}</td>
+                                        <td class="text-end text-nowrap">{{ total_gastos_facturas_mes_completo | moneda }}</td>
+                                        <td class="text-end text-nowrap">100%</td>
                                     </tr>
+                                </tfoot>
                                 {% endif %}
-                            </tbody>
-                            {% if ns.hay_proveedores_con_gasto %}
-                            <tfoot class="table-light fw-bold">
-                                <tr>
-                                    <td colspan="4" class="text-end text-uppercase">Totales Gastos en Facturas del Mes:</td>
-                                    <td class="text-end">{{ totales_pago_mes_completo['Efectivo'] | moneda }}</td>
-                                    <td class="text-end">{{ totales_pago_mes_completo['Cheque'] | moneda }}</td>
-                                    <td class="text-end">{{ totales_pago_mes_completo['Transferencia'] | moneda }}</td>
-                                    <td class="text-end fs-6">{{ total_gastos_facturas_mes_completo | moneda }}</td>
-                                </tr>
-                            </tfoot>
-                            {% endif %}
-                        </table>
+                            </table>
+                        </div>
                     </div>
-                </div>
+                </div><!-- Fin #paginaResumen1 -->
 
-                <!-- Listado Completo de Facturas Ingresadas en el Mes -->
-                <div id="sec_resumen_listado_facturas">
-                    <h6 class="fw-bold text-uppercase mb-2 text-bakery">
-                        <i class="bi bi-list-check me-1"></i>6. Detalle Individual de Facturas Ingresadas ({{ nombre_mes_es }})
+                <!-- ========================================================= -->
+                <!-- PÁGINA 2 (TAMAÑO CARTA): DETALLE DIARIO DE GANANCIAS      -->
+                <!-- ========================================================= -->
+                <div class="hoja-carta hoja-carta-2" id="paginaResumen2">
+                    <div class="hoja-carta-badge no-print solo-modo-2p">
+                        <i class="bi bi-file-earmark"></i>Hoja 2 de 2 · Tamaño Carta — Detalle Diario de Ganancias (1 fila por día)
+                    </div>
+
+                    <!-- Mini encabezado de continuación al imprimir Página 2 -->
+                    <div class="solo-impresion-2p">
+                        <span>Panadería San Michell — Detalle Diario de Ganancias ({{ nombre_mes_es }})</span>
+                        <span>Página 2 de 2</span>
+                    </div>
+
+                    <div id="sec_resumen_dia_por_dia">
+                        <h6 class="fw-bold text-uppercase mb-2 text-bakery resumen-sec-titulo">
+                            <i class="bi bi-calendar3 me-1"></i>5. Detalle Diario de Ganancias ({{ nombre_mes_es }})
+                        </h6>
+
+                        <!-- Versión Compacta y Legible (1 fila por día) para 2 Páginas Tamaño Carta -->
+                        <div class="table-responsive solo-modo-2p">
+                            <table class="table table-bordered table-sm align-middle mb-0 print-table tabla-diaria-compacta">
+                                <thead class="table-light small text-uppercase">
+                                    <tr>
+                                        <th style="width: 14%;">Fecha / Día</th>
+                                        <th style="width: 30%;">Turno Mañana</th>
+                                        <th style="width: 30%;">Turno Tarde / Completo</th>
+                                        <th class="text-end" style="width: 12%;">Vales (-)</th>
+                                        <th class="text-end" style="width: 14%;">Total Día</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if ganancias_por_dia %}
+                                        {% for dia in ganancias_por_dia %}
+                                            <tr>
+                                                <td class="fw-semibold text-nowrap">{{ dia.fecha_legible[:5] }} {{ dia.dia_semana[:3] }}</td>
+                                                {% if dia.completo %}
+                                                    <td colspan="2">
+                                                        <div class="celda-turno-flex">
+                                                            <span class="turno-cajera"><strong>Completo:</strong> {{ dia.completo.cajera }}</span>
+                                                            <span class="turno-monto">Bruto {{ dia.completo.monto_bruto | moneda }}</span>
+                                                        </div>
+                                                    </td>
+                                                {% else %}
+                                                    <td>
+                                                        {% if dia.manana %}
+                                                            <div class="celda-turno-flex">
+                                                                <span class="turno-cajera">{{ dia.manana.cajera }}</span>
+                                                                <span class="turno-monto">{{ dia.manana.total_final | moneda }}</span>
+                                                            </div>
+                                                        {% else %}
+                                                            <span class="text-muted">—</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if dia.tarde %}
+                                                            <div class="celda-turno-flex">
+                                                                <span class="turno-cajera">{{ dia.tarde.cajera }}</span>
+                                                                <span class="turno-monto">{{ dia.tarde.total_final | moneda }}</span>
+                                                            </div>
+                                                        {% else %}
+                                                            <span class="text-muted">—</span>
+                                                        {% endif %}
+                                                    </td>
+                                                {% endif %}
+                                                <td class="text-end text-danger text-nowrap">
+                                                    {% if dia.vales_nulos_dia > 0 %}-{{ dia.vales_nulos_dia | moneda }}{% else %}$0{% endif %}
+                                                </td>
+                                                <td class="text-end fw-bold text-nowrap">{{ dia.total_final_dia | moneda }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted py-3">No hay ganancias diarias registradas en {{ nombre_mes_es }}.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                                {% if ganancias_por_dia %}
+                                <tfoot class="table-light fw-bold">
+                                    <tr>
+                                        <td colspan="2" class="text-uppercase">Totales ({{ dias_registrados_mes }} días registrados)</td>
+                                        <td class="text-end text-nowrap">Bruto: {{ total_ganancias_bruto_mes | moneda }}</td>
+                                        <td class="text-end text-danger text-nowrap">-{{ total_vales_nulos_mes | moneda }}</td>
+                                        <td class="text-end text-nowrap">{{ total_ganancias_neto_mes | moneda }}</td>
+                                    </tr>
+                                </tfoot>
+                                {% endif %}
+                            </table>
+                        </div>
+
+                        <!-- Versión Extendida (fila por turno + observaciones) para Modo Informe Completo -->
+                        <div class="table-responsive solo-informe-completo">
+                            <table class="table table-bordered table-sm align-middle mb-0 print-table">
+                                <thead class="table-light small text-uppercase">
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Día</th>
+                                        <th>Turno</th>
+                                        <th>Cajera</th>
+                                        <th class="text-end">Monto Bruto</th>
+                                        <th class="text-end">Vales Nulos (-)</th>
+                                        <th class="text-end">Total Turno</th>
+                                        <th class="text-end">Total del Día</th>
+                                        <th>Observaciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if ganancias_por_dia %}
+                                        {% for dia in ganancias_por_dia %}
+                                            {% for reg in dia.registros %}
+                                                <tr>
+                                                    {% if loop.first %}
+                                                        <td class="fw-semibold text-nowrap" rowspan="{{ dia.registros | length }}">{{ dia.fecha_legible }}</td>
+                                                        <td class="small" rowspan="{{ dia.registros | length }}">{{ dia.dia_semana }}</td>
+                                                    {% endif %}
+                                                    <td class="small fw-semibold">Turno {{ reg.tipo_turno }}</td>
+                                                    <td>{{ reg.cajera }}</td>
+                                                    <td class="text-end small">{{ reg.monto_bruto | moneda }}</td>
+                                                    <td class="text-end small text-danger">-{{ reg.vales_nulos | moneda }}</td>
+                                                    <td class="text-end fw-semibold">{{ reg.total_final | moneda }}</td>
+                                                    {% if loop.first %}
+                                                        <td class="text-end fw-bold" rowspan="{{ dia.registros | length }}">{{ dia.total_final_dia | moneda }}</td>
+                                                    {% endif %}
+                                                    <td class="small text-muted">{{ reg.observaciones or '-' }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="9" class="text-center text-muted py-3">No hay ganancias diarias registradas en {{ nombre_mes_es }}.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                                {% if ganancias_por_dia %}
+                                <tfoot class="table-light fw-bold">
+                                    <tr>
+                                        <td colspan="4" class="text-end text-uppercase">Totales Ganancias ({{ dias_registrados_mes }} días):</td>
+                                        <td class="text-end">{{ total_ganancias_bruto_mes | moneda }}</td>
+                                        <td class="text-end text-danger">-{{ total_vales_nulos_mes | moneda }}</td>
+                                        <td class="text-end">{{ total_ganancias_neto_mes | moneda }}</td>
+                                        <td class="text-end fs-6">{{ total_ganancias_neto_mes | moneda }}</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                                {% endif %}
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Resumen de cierre al pie de la Página 2 -->
+                    <div class="resumen-pie-cierre solo-modo-2p">
+                        <div><strong>Ganancias Netas:</strong> <span class="text-success fw-bold">{{ total_ganancias_neto_mes | moneda }}</span></div>
+                        <div><strong>Gastos Facturas:</strong> <span class="text-danger fw-bold">-{{ total_gastos_facturas_mes_completo | moneda }}</span></div>
+                        <div><strong>Balance Final ({{ nombre_mes_es }}):</strong> <span class="fw-bold {% if balance_neto_mes >= 0 %}text-success{% else %}text-danger{% endif %}">{{ balance_neto_mes | moneda }}</span></div>
+                    </div>
+                </div><!-- Fin #paginaResumen2 -->
+
+                <!-- ========================================================= -->
+                <!-- ANEXO OPCIONAL: LISTADO INDIVIDUAL DE FACTURAS DEL MES    -->
+                <!-- (Oculto por defecto en modo 2 Páginas Carta)              -->
+                <!-- ========================================================= -->
+                <div id="sec_resumen_listado_facturas" class="mt-4 d-none no-print anexo-facturas-bloque">
+                    <h6 class="fw-bold text-uppercase mb-2 text-bakery resumen-sec-titulo">
+                        <i class="bi bi-list-check me-1"></i>6. Anexo — Detalle Individual de Facturas Ingresadas ({{ nombre_mes_es }})
                     </h6>
                     <div class="table-responsive">
                         <table class="table table-bordered table-sm align-middle mb-0 print-table">
@@ -2830,8 +2946,71 @@
             return true;
         }
 
+        function ajustarDensidadPagina1Impresion() {
+            const hoja = document.getElementById('hojaImpresionResumenMes');
+            const p1 = document.getElementById('paginaResumen1');
+            if (!hoja || !p1) return;
+            p1.classList.remove('print-denso-p1');
+            if (!hoja.classList.contains('modo-carta-2p')) return;
+
+            const filasProv = p1.querySelectorAll('#sec_resumen_proveedores tbody tr').length;
+            const filasCaj = p1.querySelectorAll('#sec_resumen_turnos_cajeras table tbody tr').length;
+            if (filasProv >= 13 || filasCaj >= 10) {
+                p1.classList.add('print-denso-p1');
+            }
+        }
+
+        function cambiarModoImpresionResumen(modo) {
+            const hoja = document.getElementById('hojaImpresionResumenMes');
+            const btn2p = document.getElementById('btn_modo_resumen_2p');
+            const btnComp = document.getElementById('btn_modo_resumen_completo');
+            const badge = document.getElementById('badge_info_formato_impresion');
+            const textoBtn = document.getElementById('texto_btn_imprimir_resumen');
+            const chkFacturas = document.getElementById('chk_sec_listado_facturas');
+            if (!hoja) return;
+
+            if (modo === 'completo') {
+                hoja.classList.remove('modo-carta-2p');
+                hoja.classList.add('modo-informe-completo');
+                if (btn2p) { btn2p.classList.remove('btn-bakery', 'active'); btn2p.classList.add('btn-outline-secondary', 'bg-white'); }
+                if (btnComp) { btnComp.classList.remove('btn-outline-secondary', 'bg-white'); btnComp.classList.add('btn-bakery', 'active'); }
+                if (badge) {
+                    badge.className = 'badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1';
+                    badge.innerHTML = '<i class="bi bi-file-earmark-richtext me-1"></i>Informe completo · Incluye anexo de facturas (3+ páginas)';
+                }
+                if (textoBtn) textoBtn.textContent = 'Imprimir / Guardar Informe Completo (PDF)';
+                if (chkFacturas) {
+                    chkFacturas.checked = true;
+                    toggleSeccionImpresion('sec_resumen_listado_facturas', true);
+                }
+            } else {
+                hoja.classList.remove('modo-informe-completo');
+                hoja.classList.add('modo-carta-2p');
+                if (btnComp) { btnComp.classList.remove('btn-bakery', 'active'); btnComp.classList.add('btn-outline-secondary', 'bg-white'); }
+                if (btn2p) { btn2p.classList.remove('btn-outline-secondary', 'bg-white'); btn2p.classList.add('btn-bakery', 'active'); }
+                if (badge) {
+                    badge.className = 'badge bg-success-subtle text-success border border-success-subtle px-2 py-1';
+                    badge.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>2 hojas tamaño Carta · Letra legible (10 pt)';
+                }
+                if (textoBtn) textoBtn.textContent = 'Imprimir / PDF (2 Páginas Carta)';
+                if (chkFacturas) {
+                    chkFacturas.checked = false;
+                    toggleSeccionImpresion('sec_resumen_listado_facturas', false);
+                }
+            }
+            ajustarDensidadPagina1Impresion();
+        }
+
+        function toggleSeccionDiaPorDia(visible) {
+            toggleSeccionImpresion('paginaResumen2', visible);
+            toggleSeccionImpresion('sec_resumen_dia_por_dia', visible);
+        }
+
+        window.addEventListener('beforeprint', ajustarDensidadPagina1Impresion);
+
         function imprimirResumenMensual() {
             activarSeccionPrincipal('resumen');
+            ajustarDensidadPagina1Impresion();
             setTimeout(() => {
                 const seccion = document.getElementById('apartadoResumenMensualPDF');
                 if (seccion) {
